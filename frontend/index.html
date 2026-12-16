@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#06543E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Kukulcán" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/assets/kukulcan-logo.jpg" type="image/jpeg" />
+  <link rel="apple-touch-icon" href="/assets/kukulcan-logo.jpg" />
+  <title>Kukulcán — Gestión Periódica CoDi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Unbounded:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+  <!-- Renderizador ligero de cadenas EMV / Banxico CoDi (qrString) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+</head>
+<body>
+  <!-- ===================================================================== -->
+  <!-- PANTALLA DE INICIO DE SESIÓN / REGISTRO + USUARIO DE PRUEBA           -->
+  <!-- ===================================================================== -->
+  <section id="authScreen" class="auth-screen" aria-label="Inicio de sesión">
+    <div class="auth-shell">
+      <div class="auth-brand-panel">
+        <div class="auth-brand-top">
+          <div class="auth-logo-row">
+            <img src="/assets/kukulcan-logo.jpg" alt="Logo Kukulcán" class="brand-logo-img brand-logo-auth" />
+            <span class="auth-brand-title">Kukulcán</span>
+          </div>
+          <h1 class="auth-headline">Divide tus gastos en cuotas diarias sin sorpresas</h1>
+          <p class="auth-lead">
+            Organiza suscripciones, rentas y recibos en México, calcula cuánto apartar hoy y paga directo entre bancos con CoDi.
+          </p>
+        </div>
+
+        <ul class="auth-benefits">
+          <li>
+            <span class="auth-benefit-ico">
+              <svg viewBox="0 0 24 24" class="ico ico-sm" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/>
+              </svg>
+            </span>
+            <div>
+              <strong>Corte anticipado (-1 día)</strong>
+              <span>Tu dinero queda listo antes de la fecha límite para evitar recargos.</span>
+            </div>
+          </li>
+          <li>
+            <span class="auth-benefit-ico">
+              <svg viewBox="0 0 24 24" class="ico ico-sm" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+                <rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/>
+              </svg>
+            </span>
+            <div>
+              <strong>Pagos directos con CoDi</strong>
+              <span>Genera códigos QR personales o grupales hacia tu cuenta bancaria vinculada.</span>
+            </div>
+          </li>
+          <li>
+            <span class="auth-benefit-ico">
+              <svg viewBox="0 0 24 24" class="ico ico-sm" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2.5" y="5" width="19" height="14" rx="2.5"/><line x1="2.5" y1="10" x2="21.5" y2="10"/>
+              </svg>
+            </span>
+            <div>
+              <strong>Fondo Personal y Grupal</strong>
+              <span>Separa tus gastos propios de los compartidos con roomies o familia.</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="auth-form-panel">
+        <div class="auth-mode-pill" id="authModePill" role="tablist" aria-label="Modo de acceso">
+          <button type="button" class="auth-mode-btn active" id="btnAuthTabLogin" data-auth-mode="login" role="tab" aria-selected="true">Iniciar sesión</button>
+          <button type="button" class="auth-mode-btn" id="btnAuthTabRegister" data-auth-mode="register" role="tab" aria-selected="false">Crear cuenta</button>
+        </div>
+
+        <div class="auth-form-head">
+          <h2 id="authFormTitle">Bienvenido de nuevo</h2>
+          <p id="authFormSub">Ingresa con tu cuenta o entra al instante como usuario de prueba.</p>
+        </div>
+
+        <div id="authErrorBox" class="auth-error-box hidden" role="alert"></div>
+
+        <form id="formAuth" class="auth-form" novalidate>
+          <label id="authNameWrap" class="hidden">
+            Tu nombre o apodo
+            <input type="text" id="authNameInput" maxlength="45" autocomplete="name" placeholder="Ej. Sofía López" />
+          </label>
+
+          <label>
+            Correo electrónico
+            <input type="email" id="authEmailInput" maxlength="120" autocomplete="email" placeholder="nombre@correo.com" required />
+          </label>
+
+          <label>
+            Contraseña
+            <div class="auth-pw-wrap">
+              <input type="password" id="authPasswordInput" minlength="6" autocomplete="current-password" placeholder="Mínimo 6 caracteres" required />
+              <button type="button" class="auth-pw-toggle" id="btnToggleAuthPw" aria-label="Mostrar u ocultar contraseña">
+                <svg viewBox="0 0 24 24" class="ico ico-xs" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/>
+                </svg>
+              </button>
+            </div>
+          </label>
+
+          <button type="submit" class="btn-pagar-cobalt btn-full" id="btnAuthSubmit">
+            Iniciar sesión
+          </button>
+        </form>
+
+        <div class="auth-divider"><span>o prueba sin registrarte</span></div>
+
+        <button type="button" class="btn-demo-entry" id="btnAuthDemo">
+          <svg viewBox="0 0 24 24" class="ico ico-sm" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>
+          </svg>
+          <span>Entrar como usuario de prueba</span>
+        </button>
+
+        <p class="auth-privacy-note">
+          Al continuar aceptas los
+          <button type="button" class="auth-legal-link" id="btnOpenTermsFromAuth">Términos y Condiciones</button>
+          y el
+          <button type="button" class="auth-legal-link" id="btnOpenPrivacyFromAuth">Aviso de Privacidad</button>
+          de Kukulcán. Tus cuentas bancarias y CLABE se guardan cifradas.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <div class="web-app-shell hidden" id="appShell">
+
+    <!-- ===================================================================== -->
+    <!-- BARRA LATERAL ESMERALDA FIEL A FIGMA (PC >= 960px)                    -->
+    <!-- ===================================================================== -->
+    <aside class="desktop-sidebar" aria-label="Navegación principal escritorio">
+      <div class="sidebar-brand-block">
+        <img src="/assets/kukulcan-logo.jpg" alt="Logo Kukulcán" class="brand-logo-img brand-logo-sidebar" />
+        <span class="sidebar-title">Kukulcán</span>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Secciones escritorio">
+        <button type="button" class="sidebar-nav-btn active" data-target="tab-inicio" data-index="0" data-title="Inicio">
+          <svg viewBox="0 0 24 24" class="ico ico-nav" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-5h4v5"/>
+          </svg>
+          <span>Inicio</span>
+        </button>
+
+        <button type="button" class="sidebar-nav-btn" data-target="tab-pagos" data-index="1" data-title="Pagos">
+          <svg viewBox="0 0 24 24" class="ico ico-nav" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="2.5" x2="12" y2="21.5"/>
+            <path d="M16.5 6.8C16.5 5 14.5 4 12 4s-4.5 1-4.5 3.1c0 2.3 2.1 3.1 4.5 3.8 2.4.7 4.8 1.5 4.8 4 0 2.3-2.2 3.6-4.8 3.6s-4.8-1.2-4.8-3.4"/>
+          </svg>
+          <span>Pagos</span>
+        </button>
+
+        <button type="button" class="sidebar-nav-btn" data-target="tab-tarjetas" data-index="2" data-title="Tarjetas">
+          <svg viewBox="0 0 24 24" class="ico ico-nav" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2.5" y="5" width="19" height="14" rx="2.5"/>
+            <line x1="2.5" y1="10" x2="21.5" y2="10"/>
+            <line x1="6.5" y1="15" x2="11.5" y2="15"/>
+          </svg>
+          <span>Tarjetas</span>
+        </button>
+
+        <button type="button" class="sidebar-nav-btn" data-target="tab-amigos" data-index="3" data-title="Amigos">
+          <svg viewBox="0 0 24 24" class="ico ico-nav" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="8" r="3.5"/>
+            <path d="M2.5 20c1.2-3.4 3.6-5 6.5-5s5.3 1.6 6.5 5"/>
+            <circle cx="17" cy="9.5" r="2.6"/>
+            <path d="M16.5 15c2.2.4 4 1.8 5 4.5"/>
+          </svg>
+          <span>Amigos</span>
+        </button>
+
+        <button type="button" class="sidebar-nav-btn" data-target="tab-perfil" data-index="4" data-title="Perfil">
+          <svg viewBox="0 0 24 24" class="ico ico-nav" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M4.5 20.5c1.5-3.8 4.4-5.5 7.5-5.5s6 1.7 7.5 5.5"/>
+          </svg>
+          <span>Perfil</span>
+        </button>
+
+        <button type="button" class="sidebar-nav-btn" data-target="tab-ajustes" data-index="5" data-title="Ajustes">
+          <svg viewBox="0 0 24 24" class="ico ico-nav" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3.1"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span>Ajustes</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom-meta">
+        <div class="sidebar-pey-status" id="sidebarPeyChip">
+          <span class="status-dot"></span>
+          <span>CoDi listo</span>
+        </div>
+        <button type="button" class="btn-sidebar-add" id="btnSidebarQuickAdd">
+          <svg viewBox="0 0 24 24" class="ico ico-xs" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          <span>Agregar pago</span>
+        </button>
+        <button type="button" class="btn-sidebar-logout" id="btnSidebarLogout">
+          <svg viewBox="0 0 24 24" class="ico ico-xs" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          <span>Cerrar sesión</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ===================================================================== -->
+    <!-- COLUMNA PRINCIPAL DE TRABAJO                                          -->
+    <!-- ===================================================================== -->
+    <div class="workspace-column">
+
+      <!-- Cabecera compacta solo para Móvil y Tablet (< 960px) -->
+      <header class="mobile-topbar">
+        <div class="mobile-brand-lockup">
+          <img src="/assets/kukulcan-logo.jpg" alt="Logo Kukulcán" class="brand-logo-img brand-logo-mobile" />
+          <span class="mobile-brand-name">Kukulcán</span>
+          <span class="mobile-pey-pill" id="mobilePeyChip">
+            <span class="status-dot"></span>
+            <span>CoDi</span>
+          </span>
+        </div>
+        <div class="mobile-topbar-actions">
+          <button type="button" class="mobile-action-btn" id="btnMobileQuickQr" aria-label="Cobrar con QR CoDi">
+            <svg viewBox="0 0 24 24" class="ico ico-sm" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+              <rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/>
+            </svg>
+          </button>
+          <button type="button" class="mobile-action-btn primary" id="btnMobileQuickAdd" aria-label="Agregar nuevo pago">
+            <svg viewBox="0 0 24 24" class="ico ico-sm" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Notificación flotante tipo píldora -->
+      <div id="toastPill" class="toast-pill hidden" role="status" aria-live="polite"></div>
+
+      <!-- =================================================================== -->
+      <!-- VIEWPORT PRINCIPAL RESPONSIVO                                       -->
+      <!-- =================================================================== -->
+      <main class="workspace-main" id="appViewport">
+
+        <!-- ================================================================= -->
+        <!-- SECCIÓN 1: INICIO (DISEÑO EXACTO DEL FIGMA + CARRUSEL RANKEADO)   -->
+        <!-- ================================================================= -->
+        <section id="tab-inicio" class="tab-view active">
+          <div class="home-header-row">
+            <h1 class="home-greeting">
+              <span>Hola de nuevo,</span>
+              <span id="homeGreetingName">Usuario</span>
+            </h1>
+            <button type="button" class="home-avatar-overlap" id="btnHomeAvatar" aria-label="Ir a tu perfil">
+              <span id="homeAvatarIcon"></span>
+            </button>
+          </div>
+
+          <!-- Tarjeta Hero con Gradiente Multi-Stop: Semicírculo Protagonista + Ahorro + Racha -->
+          <div class="figma-hero-banner" id="homeHeroBanner">
+            <div class="hero-main-trio">
+              <!-- Columna 1: Dinero ahorrado + Tu Ritmo -->
+              <div class="hero-left-col">
+                <div class="hero-balance-col">
+                  <span class="hero-kicker">Dinero ahorrado hasta ahora</span>
+                  <div class="hero-amount" id="valHeroSaved">$0.00</div>
+                  <button type="button" class="hero-hide-pill" id="btnToggleBalance" aria-label="Mostrar u ocultar saldo ahorrado">
+                    <span id="eyeIconSlot"></span>
+                    <span id="eyeLabel">Ocultar</span>
+                  </button>
+                </div>
+
+                <div class="hero-rhythm-col">
+                  <span class="rhythm-title">Tu Ritmo</span>
+                  <strong class="rhythm-amount" id="valHeroWeeklyRate">$0.00 por semana</strong>
+                  <button type="button" class="hero-periodic-link" id="btnGoToPeriodic">
+                    <span>Ver pagos periódicos</span>
+                    <svg viewBox="0 0 24 24" class="ico ico-xxs" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="9 6 15 12 9 18"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Columna 2 (Protagonista): Arco Semicircular Grande de 180° -->
+              <div class="hero-semicircle-col" aria-label="Progreso de ahorro alcanzado">
+                <svg viewBox="0 0 320 176" class="figma-semi-svg">
+                  <path
+                    d="M 24 158 A 136 136 0 0 1 296 158"
+                    fill="none"
+                    stroke="#FFFFFF"
+                    stroke-opacity="0.28"
+                    stroke-width="15"
+                    stroke-linecap="round"
+                  />
+                  <path
+                    id="semiProgressArc"
+                    d="M 24 158 A 136 136 0 0 1 296 158"
+                    fill="none"
+                    stroke="#FFFFFF"
+                    stroke-width="15"
+                    stroke-linecap="round"
+                    stroke-dasharray="427.26"
+                    stroke-dashoffset="427.26"
+                  />
+                </svg>
+                <div class="hero-semi-readout">
+                  <strong id="valSemiPercent">0%</strong>
+                  <span id="valSemiDetail">$0.00 de $0.00</span>
+                </div>
+              </div>
+
+              <!-- Columna 3: Filtro de cuenta + Insignia Festoneada de Racha -->
+              <div class="hero-right-col">
+                <div class="hero-scope-pill" id="heroScopePill" role="group" aria-label="Filtrar resumen por tipo de cuenta">
+                  <button type="button" class="scope-pill-btn active" data-scope="all">Todas</button>
+                  <button type="button" class="scope-pill-btn" data-scope="individual">Individual</button>
+                  <button type="button" class="scope-pill-btn" data-scope="grupal">Grupal</button>
+                </div>
+
+                <div class="hero-streak-col">
+                  <button type="button" class="streak-rosette-badge" id="btnHeroStreak" aria-label="Ver detalle de racha en perfil">
+                    <svg viewBox="0 0 120 120" class="rosette-svg" aria-hidden="true">
+                      <path
+                        fill="#B23D20"
+                        stroke="#FFFFFF"
+                        stroke-width="3.2"
+                        stroke-linejoin="round"
+                        d="M60 7 L68 15 L79 11 L83 22 L95 22 L94 34 L106 38 L101 49 L110 58 L101 67 L106 78 L94 82 L95 94 L83 94 L79 105 L68 101 L60 109 L52 101 L41 105 L37 94 L25 94 L26 82 L14 78 L19 67 L10 58 L19 49 L14 38 L26 34 L25 22 L37 22 L41 11 L52 15 Z"
+                      />
+                    </svg>
+                    <div class="rosette-inner">
+                      <strong id="valHeroStreakNum">0</strong>
+                      <span>Días de racha</span>
+                    </div>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bloque inferior dividido: Plan diario (Izq) | Tipo de pago (Der) -->
+          <div class="home-lower-split">
+            <div class="plan-daily-box">
+              <h2 class="plan-daily-title">Plan diario</h2>
+              <div class="plan-daily-numeral">
+                <span id="valTodayRecommended">$0.00</span>
+                <span class="plan-daily-ccy">MXN</span>
+              </div>
+              <div class="plan-daily-sub">
+                <strong>HOY</strong>
+                <span id="lblTodayPlanDesc">*Recomendado para este día</span>
+              </div>
+              <button type="button" class="btn-pagar-cobalt" id="btnPayTodayCodi">
+                Pagar con CoDi
+              </button>
+            </div>
+
+            <div class="plan-type-box">
+              <div class="tipo-pago-bar" id="planMorphTrack" data-active="pluma">
+                <span class="tipo-pago-label">Tipo de pago</span>
+                <div class="tipo-pago-switches">
+                  <button type="button" class="tipo-switch-btn active" id="btnPlanPluma" data-plan="pluma">pluma</button>
+                  <button type="button" class="tipo-switch-btn" id="btnPlanSerpiente" data-plan="serpiente">serpiente</button>
+                </div>
+              </div>
+
+              <div class="tipo-pago-copy-row">
+                <p class="tipo-pago-desc" id="lblPlanExplanation">
+                  La forma «Pluma» divide tus pagos en cuotas diarias iguales hasta un día antes de la fecha límite.
+                  Mientras tanto, la forma «Serpiente» distribuye el saldo en montos aleatorios controlados que suman la misma cantidad deseada.
+                </p>
+                <button type="button" class="btn-seed-pill hidden" id="btnChangeSeed" title="Generar nueva distribución aleatoria">
+                  <svg viewBox="0 0 24 24" class="ico ico-xs" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/>
+                    <polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/>
+                  </svg>
+                  <span id="lblSeedTag">Semilla #4207</span>
+                </button>
+              </div>
+
+              <!-- Carrusel horizontal de bloques de color para próximos días -->
+              <div class="days-strip" id="daysCarousel" aria-label="Calendario de próximos días"></div>
+            </div>
+          </div>
+
+          <!-- Carrusel rankeado de suscripciones y rentas -->
+          <div class="figma-card home-subs-section">
+            <div class="section-head-row">
+              <div>
+                <h3 class="section-subtitle">Suscripciones y rentas</h3>
+                <span class="micro-muted">Ordenadas según tu criterio de prioridad</span>
+              </div>
+              <div class="inline-controls">
+                <select id="selectCarouselRank" class="figma-select-sm" aria-label="Criterio de ranking">
+                  <option value="mas_caras">Más caras</option>
+                  <option value="mas_frecuentes">Más frecuentes</option>
+                  <option value="mas_proximas">Más próximas</option>
+                  <option value="menor_avance">Menor avance</option>
+                </select>
+                <button type="button" class="btn-outline-pill" id="btnViewAllSubs">Ver todas</button>
+              </div>
+            </div>
+            <div class="subs-carousel" id="homeCarousel"></div>
+          </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- SECCIÓN 2: PAGOS (DISEÑO EXACTO FIGMA + CUADRÍCULA / LISTA)       -->
+        <!-- ================================================================= -->
+        <section id="tab-pagos" class="tab-view">
+          <div class="pagos-top-banner">
+            <div class="pagos-banner-left">
+              <span class="pagos-banner-title">Total del mes</span>
+              <span class="pagos-banner-sub" id="valSection2Count">0 pagos pendientes</span>
+            </div>
+            <div class="pagos-banner-right">
+              <div class="pagos-banner-amount">
+                <span id="valSection2Monthly">$0.00</span>
+                <span class="pagos-banner-ccy">MXN</span>
+              </div>
+              <button type="button" class="pagos-eye-circle" id="btnToggleBalancePagos" aria-label="Ocultar o mostrar montos">
+                <span id="eyeIconPagosSlot"></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="pagos-accounts-strip">
+            <button type="button" class="account-strip-banner strip-indiv" id="btnFilterScopeIndiv" data-scope="individual">
+              <div class="strip-meta">
+                <span class="strip-label">Cuenta individual</span>
+                <span class="strip-sub" id="subScopeIndiv">0 activos</span>
+              </div>
+              <div class="strip-amount">
+                <strong id="valScopeIndiv">$0.00</strong>
+                <span>MXN</span>
+              </div>
+            </button>
+
+            <button type="button" class="account-strip-banner strip-grupal" id="btnFilterScopeGroup" data-scope="grupal">
+              <div class="strip-meta">
+                <span class="strip-label">Cuenta grupal</span>
+                <span class="strip-sub" id="subScopeGroup">0 activos</span>
+              </div>
+              <div class="strip-amount">
+                <strong id="valScopeGroup">$0.00</strong>
+                <span>MXN</span>
+              </div>
+            </button>
+          </div>
+
+          <div class="pagos-toolbar">
+            <div class="pagos-filter-pill" id="paymentFilterChips" role="group" aria-label="Filtrar pagos por categoría">
+              <button type="button" class="filter-pill-btn active" data-cat="todos">Todas</button>
+              <button type="button" class="filter-pill-btn" data-cat="suscripcion">Suscripciones</button>
+              <button type="button" class="filter-pill-btn" data-cat="renta">Rentas</button>
+              <button type="button" class="filter-pill-btn" data-cat="servicio">Servicios</button>
+            </div>
+
+            <div class="pagos-toolbar-right">
+              <button type="button" class="btn-add-compact" id="btnOpenAddPaymentModal">
+                <svg viewBox="0 0 24 24" class="ico ico-xs" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                  <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+                <span>Agregar pago</span>
+              </button>
+
+              <div class="view-mode-pill" role="group" aria-label="Modo de visualización">
+                <button type="button" class="view-mode-btn active" id="btnViewGrid" data-view="grid">
+                  <svg viewBox="0 0 24 24" class="ico ico-xxs" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/>
+                    <rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/>
+                  </svg>
+                  <span>Cuadrícula</span>
+                </button>
+                <button type="button" class="view-mode-btn" id="btnViewList" data-view="list">
+                  <svg viewBox="0 0 24 24" class="ico ico-xxs" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                    <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>
+                  </svg>
+                  <span>Lista</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="paymentsFullList" class="payments-cards-container view-grid"></div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- SECCIÓN 3: TARJETAS, FONDOS MONETARIOS E HISTORIAL DE MOVIMIENTOS -->
+        <!-- ================================================================= -->
+        <section id="tab-tarjetas" class="tab-view">
+          <div class="pagos-top-banner">
+            <div class="pagos-banner-left">
+              <span class="pagos-banner-title">Tarjetas y fondos</span>
+              <span class="pagos-banner-sub">Vincula tus cuentas bancarias para guardar tu dinero con CoDi</span>
+            </div>
+            <div class="pagos-banner-right">
+              <div class="pagos-banner-amount">
+                <span id="valSection3Saved">$0.00</span>
+                <span class="pagos-banner-ccy">MXN</span>
+              </div>
+              <button type="button" class="btn-banner-white" id="btnOpenAddCardModal">
+                <svg viewBox="0 0 24 24" class="ico ico-xs" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                  <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+                <span>Agregar tarjeta o fondo</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="bankOnboardingBanner" class="bank-guide-banner hidden">
+            <div>
+              <strong>Vincula tu cuenta bancaria para comenzar a ahorrar</strong>
+              <p class="micro-muted" style="margin:3px 0 0">
+                Conecta tu banco (CLABE de 18 dígitos o tarjeta) a tu Fondo Personal o Fondo Grupal para guardar tu dinero de forma segura con CoDi.
+              </p>
+            </div>
+            <button type="button" class="btn-pagar-cobalt btn-sm" id="btnQuickLinkFirstBank">
+              Vincular cuenta bancaria
+            </button>
+          </div>
+
+          <div class="wallet-figma-grid">
+            <div class="figma-card">
+              <div class="section-head-row">
+                <h3 class="section-subtitle">Tus tarjetas y fondos</h3>
+                <span class="micro-muted" id="valAccountsCountLabel">2 fondos</span>
+              </div>
+              <div class="wallet-cards-grid" id="cardsCascadeStack"></div>
+            </div>
+
+            <div class="figma-card wallet-detail-panel" id="selectedCardDetail"></div>
+          </div>
+
+          <div class="figma-card movements-section-card">
+            <div class="section-head-row">
+              <div>
+                <h3 class="movements-heading">Historial de movimientos</h3>
+                <span class="micro-muted">Aportes confirmados directamente con CoDi</span>
+              </div>
+              <span class="count-pill" id="valMovementsCount">0</span>
+            </div>
+            <div id="walletMovementsList" class="movements-list"></div>
+          </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- SECCIÓN 3B: AMIGOS, RACHAS E INVITACIONES A GRUPOS                -->
+        <!-- ================================================================= -->
+        <section id="tab-amigos" class="tab-view">
+          <div class="pagos-top-banner">
+            <div class="pagos-banner-left">
+              <span class="pagos-banner-title">Amigos y grupos</span>
+              <span class="pagos-banner-sub">Revisa el perfil y la racha de tus amigos e invítalos a tus pagos grupales</span>
+            </div>
+            <div class="pagos-banner-right">
+              <button type="button" class="perfil-uid-pill" id="btnAmigosCopyUid" title="Copiar tu ID para que tus amigos te encuentren">
+                <span id="amigosMyUidText">Tu ID: KK-000000</span>
+                <svg viewBox="0 0 24 24" class="ico ico-xs" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+              </button>
+              <span class="enc-shield-pill" id="valFriendsCountBadge">0 amigos</span>
+            </div>
+          </div>
+
+          <div class="figma-card amigos-search-card">
+            <div class="section-head-row" style="margin-bottom:8px">
+              <div>
+                <h3 class="section-subtitle">Agregar amigo por ID o nombre</h3>
+                <span class="micro-muted">Pídele a tu amigo su ID (ej. KK-64728C o KK-79315G) para conectarse</span>
+              </div>
+            </div>
+            <form id="formFriendsAddSearch" class="user-search-bar" role="search" style="margin-bottom:0">
+              <input
+                type="search"
+                id="inpFriendSearchQuery"
+                maxlength="40"
+                placeholder="Buscar por ID (ej. KK-64728C) o nombre..."
+                aria-label="Buscar amigo por ID o nombre"
+              />
+              <button type="submit" class="btn-emerald-md" id="btnFriendSearchSubmit">Buscar</button>
+            </form>
+            <div id="friendSearchResults" class="user-search-results hidden" style="margin-top:10px;margin-bottom:0"></div>
+          </div>
+
+          <div class="section-head-row" style="margin-top:16px">
+            <div>
+              <h3 class="section-subtitle">Tus amigos</h3>
+              <span class="micro-muted">Toca cualquier amigo para ver su perfil completo, su racha o invitarlo a un pago grupal</span>
+            </div>
+          </div>
+
+          <div id="friendsCardsGrid" class="friends-grid"></div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- SECCIÓN 4: PERFIL, RACHA DE DÍAS Y COMPARATIVA COMUNITARIA        -->
+        <!-- ================================================================= -->
+        <section id="tab-perfil" class="tab-view">
+          <div class="perfil-hero-card">
+            <div class="perfil-identity-row">
+              <div class="perfil-avatar-circle" id="profAvatarBig"></div>
+              <div class="perfil-id-text">
+                <span class="hero-kicker">Perfil financiero</span>
+                <h2 class="perfil-name" id="profDisplayName">Usuario</h2>
+                <p class="perfil-bio" id="profBioGoal">Ahorro diario sin recargos</p>
+                <div class="perfil-badges-row">
+                  <span class="perfil-percentile-pill" id="profPercentileBadge">Top 50% de la comunidad</span>
+                  <button type="button" class="perfil-uid-pill" id="btnCopyUserId" title="Copiar tu ID de usuario para compartir">
+                    <span id="profUserIdText">ID: KK-000000</span>
+                    <svg viewBox="0 0 24 24" class="ico ico-xs" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="9" y="9" width="13" height="13" rx="2"/>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <button type="button" class="btn-banner-white" id="btnToggleEditProfile">
+                <svg viewBox="0 0 24 24" class="ico ico-xs" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+                </svg>
+                <span>Editar perfil</span>
+              </button>
+            </div>
+          </div>
+
+          <form id="formEditProfile" class="figma-card profile-edit-box hidden">
+            <h3 class="section-subtitle">Personalizar perfil</h3>
+            <label>
+              Foto de perfil (elige una predeterminada o sube la tuya)
+              <div class="emblem-picker" id="avatarPicker"></div>
+              <input type="file" id="inpProfAvatarFile" accept="image/png,image/jpeg,image/webp" class="hidden" />
+              <span class="micro-muted" style="margin-top:2px;font-weight:500">
+                Puedes subir una imagen JPG, PNG o WebP desde tu dispositivo; se ajusta automáticamente en círculo.
+              </span>
+            </label>
+            <div class="form-row-2">
+              <label>
+                Nombre o apodo
+                <input type="text" id="inpProfName" maxlength="40" required />
+              </label>
+              <label>
+                Teléfono CoDi (10 dígitos, cifrado en reposo)
+                <input type="tel" id="inpProfPhone" maxlength="10" inputmode="numeric" placeholder="5512345678" />
+              </label>
+            </div>
+            <label>
+              Meta personal
+              <input type="text" id="inpProfBio" maxlength="80" placeholder="Ej. Mantener cada suscripción y renta al día" />
+            </label>
+            <div class="inline-controls">
+              <button type="submit" class="btn-pagar-cobalt btn-sm">Guardar cambios</button>
+            </div>
+          </form>
+
+          <div class="perfil-two-col">
+            <div class="figma-card">
+              <div class="section-head-row">
+                <div>
+                  <span class="micro-muted">Cumplimiento diario</span>
+                  <h3 class="section-subtitle" id="valProfileStreak">0 días seguidos</h3>
+                </div>
+                <div class="best-streak-pill">
+                  <span>Récord</span>
+                  <strong id="valBestStreak">0d</strong>
+                </div>
+              </div>
+              <div class="week-grid" id="weekStripContainer"></div>
+            </div>
+
+            <div class="figma-card">
+              <div class="section-head-row">
+                <div>
+                  <h3 class="section-subtitle">Tú frente a otros</h3>
+                  <span class="micro-muted">Busca usuarios por su ID o revisa la tabla de constancia</span>
+                </div>
+                <span class="rank-pos-tag" id="valUserRankPos">#1 de 6</span>
+              </div>
+              <form id="formSearchUsers" class="user-search-bar" role="search">
+                <input
+                  type="search"
+                  id="inpSearchUserId"
+                  maxlength="40"
+                  placeholder="Buscar por ID (ej. KK-20419M) o nombre..."
+                  aria-label="Buscar usuario por ID o nombre"
+                />
+                <button type="submit" class="btn-outline-pill" id="btnSearchUsers">Buscar</button>
+              </form>
+              <div id="userSearchResults" class="user-search-results hidden"></div>
+              <div id="leaderboardList" class="leaderboard-stack"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- SECCIÓN 5: AJUSTES (LENGUAJE CLARO PARA EL USUARIO COMÚN)         -->
+        <!-- ================================================================= -->
+        <section id="tab-ajustes" class="tab-view">
+          <div class="pagos-top-banner">
+            <div class="pagos-banner-left">
+              <span class="pagos-banner-title">Ajustes y privacidad</span>
+              <span class="pagos-banner-sub">Personaliza cómo calculas tus pagos diarios y protege tu información</span>
+            </div>
+            <div class="pagos-banner-right">
+              <span class="enc-shield-pill" id="ajustesEncBadge">Datos bancarios protegidos</span>
+            </div>
+          </div>
+
+          <div class="ajustes-grid">
+            <div class="figma-card ajustes-card">
+              <h3 class="section-subtitle">Preferencias de ahorro</h3>
+              <p class="micro-muted">Elige cómo prefieres dividir tus pagos y controla la privacidad de tu pantalla.</p>
+
+              <div class="settings-list">
+                <div class="setting-row">
+                  <div>
+                    <strong>Forma de pago predeterminada</strong>
+                    <span>Pluma (cuota equitativa) o Serpiente (montos variables)</span>
+                  </div>
+                  <select id="setPlanModeSelect" class="figma-select-sm">
+                    <option value="pluma">Forma Pluma</option>
+                    <option value="serpiente">Forma Serpiente</option>
+                  </select>
+                </div>
+
+                <div class="setting-row">
+                  <div>
+                    <strong>Variación de Forma Serpiente</strong>
+                    <span id="setSeedLabel">Combinación actual: #4207</span>
+                  </div>
+                  <button type="button" class="btn-outline-pill" id="btnSettingsNewSeed">Cambiar</button>
+                </div>
+
+                <label class="setting-toggle-row">
+                  <span>Sonidos suaves al tocar botones</span>
+                  <input type="checkbox" id="chkSettingSound" checked />
+                </label>
+
+                <label class="setting-toggle-row">
+                  <span>Ocultar saldos al abrir la aplicación</span>
+                  <input type="checkbox" id="chkSettingPrivacy" />
+                </label>
+
+                <div class="setting-row">
+                  <div>
+                    <strong>Tutorial guiado de la app</strong>
+                    <span>Vuelve a ver el recorrido paso a paso cuando quieras</span>
+                  </div>
+                  <button type="button" class="btn-outline-pill" id="btnSettingsReplayTour">Repetir tutorial</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="figma-card ajustes-card">
+              <h3 class="section-subtitle">Seguridad y sesión</h3>
+              <p class="micro-muted">Tu dinero siempre se transfiere directo de banco a banco mediante CoDi sin comisiones.</p>
+
+              <div class="adv-status-list">
+                <div class="adv-item">
+                  <span>Sesión activa</span>
+                  <strong id="setAccountSessionInfo">Usuario conectado</strong>
+                </div>
+                <div class="adv-item">
+                  <span>Servicio de pagos CoDi</span>
+                  <strong id="setCodiConnectionText">Conectado y listo</strong>
+                </div>
+                <div class="adv-item">
+                  <span>Protección de tu información</span>
+                  <strong>Tus cuentas CLABE y teléfono se guardan cifrados</strong>
+                </div>
+                <div class="adv-item">
+                  <span>Atajo de teclado</span>
+                  <strong>Presiona Esc para cerrar menús y ventanas</strong>
+                </div>
+              </div>
+
+              <div class="adv-actions-row inline-controls" style="flex-wrap:wrap">
+                <button type="button" class="btn-outline-pill" id="btnSettingsSeedDemo">
+                  Cargar suscripciones de ejemplo
+                </button>
+                <button type="button" class="btn-logout-danger" id="btnSettingsLogout">
+                  Cerrar sesión
+                </button>
+              </div>
+            </div>
+
+            <div class="figma-card ajustes-card">
+              <h3 class="section-subtitle">Aviso de privacidad (LFPDPPP)</h3>
+              <div id="privacyNoticeContent" class="privacy-notice-body">
+                <p class="legal-copy">
+                  <strong>Responsable y finalidad:</strong> Kukulcán, proyecto independiente presentado en <strong>Hackatón México 2026</strong>, trata los datos personales que proporcionas (nombre o alias, correo electrónico, foto de perfil opcional, número celular CoDi® y CLABE interbancaria o últimos 4 dígitos) exclusivamente para calcular tus planes de ahorro, gestionar tus pagos grupales y emitir mensajes de cobro CoDi®.
+                </p>
+                <p class="legal-copy">
+                  <strong>Protección y minimización de datos:</strong> tu contraseña se resguarda mediante hash criptográfico seguro y tu CLABE, RFC y teléfono se almacenan cifrados en reposo; las respuestas de red muestran tu CLABE y teléfono únicamente enmascarados y los enlaces QR compartidos solo exhiben datos mínimos del cobro. <strong>Nunca solicitamos NIP, CVV, contraseñas bancarias ni códigos de token.</strong>
+                </p>
+                <p class="legal-copy">
+                  <strong>Transferencias y derechos ARCO:</strong> cuando solicitas un cobro CoDi® real o activas tu CLABE, los datos estrictamente necesarios se transmiten a la infraestructura tecnológica de mensajería CoDi® (Pey) para liquidación entre bancos en México. Puedes ejercer tus derechos de Acceso, Rectificación, Cancelación y Oposición (ARCO) modificando o eliminando tu perfil, tarjetas y pagos directamente desde la aplicación.
+                </p>
+              </div>
+            </div>
+
+            <div class="figma-card ajustes-card">
+              <h3 class="section-subtitle">Aviso legal y propiedad intelectual</h3>
+              <p class="legal-copy">
+                Kukulcán facilita la organización de tus pagos periódicos y genera cobros CoDi para que transfieras directamente entre cuentas bancarias en México.
+                Esta aplicación no es una institución bancaria ni retiene tu dinero; los pagos se liquidan directamente en tu banco a través de CoDi.
+              </p>
+              <p class="legal-copy">
+                <strong>Marco legal en México (LFPPI y LFDA):</strong> CoDi® es una marca registrada del Banco de México.
+                Los nombres comerciales de instituciones bancarias y servicios mencionados de forma nominativa dentro de la aplicación pertenecen a sus respectivos titulares registrados ante el IMPI y se utilizan únicamente con fines descriptivos e informativos para que cada usuario identifique sus propias cuentas y pagos, conforme a los principios de buena fe comercial y sin implicar afiliación, representación ni patrocinio.
+              </p>
+              <p class="legal-copy">
+                <strong>Prelación (Hackatón México 2026):</strong> el uso de esta aplicación se rige, en orden de prelación, por la legislación mexicana aplicable, los Términos del API de Pey y las Reglas Oficiales de Hackatón México 2026. El proyecto se entrega con su declaración de componentes de terceros e instrucciones de prueba en la documentación del repositorio. Cualquier signo o mención comercial podrá actualizarse o retirarse de inmediato ante solicitud de su titular.
+              </p>
+            </div>
+
+            <div class="figma-card ajustes-card ajustes-card-full">
+              <div class="terms-head-row">
+                <div>
+                  <h3 class="section-subtitle">Términos y condiciones de uso</h3>
+                  <span class="micro-muted">Condiciones legales aplicables al uso de Kukulcán en los Estados Unidos Mexicanos</span>
+                </div>
+                <span class="terms-jurisdiction-pill">Marco legal México</span>
+              </div>
+
+              <ol class="terms-legal-ol" id="termsLegalContent">
+                <li>
+                  <strong>Aceptación y capacidad legal (Código de Comercio y Código Civil Federal):</strong>
+                  al registrarte, iniciar sesión o ingresar como usuario de prueba, otorgas tu consentimiento electrónico expreso y aceptas íntegramente estos Términos y Condiciones. Declaras contar con mayoría de edad y capacidad legal conforme a la legislación mexicana, o utilizar la aplicación bajo autorización de quien ejerza tu tutela.
+                </li>
+                <li>
+                  <strong>Naturaleza del servicio y deslinde financiero (LIC y LRITF):</strong>
+                  Kukulcán es una herramienta tecnológica de organización y cálculo de pagos periódicos. <strong>No es una institución de banca múltiple, sociedad financiera, institución de tecnología financiera (ITF) ni entidad supervisada por la CNBV, CONDUSEF o el Banco de México.</strong> Kukulcán no capta, administra, intermedia ni retiene fondos; todo pago se transfiere directamente entre cuentas bancarias mediante CoDi®.
+                </li>
+                <li>
+                  <strong>Cálculos diarios (Forma Pluma y Serpiente) y corte anticipado (-1 día):</strong>
+                  los montos diarios sugeridos y el margen anticipado de un día (para prever cobros a las 12:00 h) tienen carácter estrictamente orientativo de planeación personal. El usuario es el único responsable de verificar sus fechas de vencimiento, montos exactos y realizar sus pagos oportunamente ante cada proveedor; Kukulcán no asume responsabilidad por recargos, intereses moratorios, comisiones bancarias ni suspensiones de servicios.
+                </li>
+                <li>
+                  <strong>Cuentas bancarias vinculadas y operaciones CoDi®:</strong>
+                  el usuario manifiesta ser titular legítimo (o contar con autorización expresa) de cada CLABE interbancaria o tarjeta que vincule a sus fondos personal o grupal. Las operaciones generadas mediante CoDi® (marca registrada del Banco de México) son ejecutadas por las instituciones bancarias participantes y, una vez autorizadas desde la aplicación bancaria del usuario, son definitivas e irrevocables conforme a las reglas operativas vigentes de SPEI y CoDi®.
+                </li>
+                <li>
+                  <strong>Pagos compartidos y QR grupales:</strong>
+                  en modalidades grupales, Kukulcán únicamente facilita la división aritmética de cuotas y la generación de referencias QR CoDi® dirigidas al fondo vinculado por el titular. Kukulcán no actúa como fiduciario, garante ni árbitro de conflictos; el cumplimiento, cobro o reembolso entre participantes es responsabilidad exclusiva de quienes comparten el gasto.
+                </li>
+                <li>
+                  <strong>Protección de datos personales, seguridad y derechos ARCO (LFPDPPP):</strong>
+                  en cumplimiento de la Ley Federal de Protección de Datos Personales en Posesión de los Particulares (LFPDPPP), los datos proporcionados (nombre, correo, teléfono CoDi y CLABE interbancaria) se tratan únicamente para prestar las funciones solicitadas. Las contraseñas se resguardan mediante hash criptográfico y los datos bancarios y teléfono se almacenan cifrados en reposo. Kukulcán nunca solicitará contraseñas bancarias, NIP, CVV ni tokens. Puedes ejercer tus derechos ARCO (Acceso, Rectificación, Cancelación y Oposición) editando o eliminando tus datos directamente desde la aplicación.
+                </li>
+                <li>
+                  <strong>Uso lícito y prevención de operaciones ilícitas (LFPIORPI):</strong>
+                  te comprometes a utilizar Kukulcán exclusivamente para la gestión lícita de gastos personales o compartidos. Queda prohibido emplear las solicitudes o códigos QR CoDi® para fraudes, suplantación de identidad, recepción de recursos de procedencia ilícita o cualquier conducta contraria a la Ley Federal para la Prevención e Identificación de Operaciones con Recursos de Procedencia Ilícita (LFPIORPI) y demás normativa penal o financiera vigente.
+                </li>
+                <li>
+                  <strong>Propiedad intelectual y menciones comerciales (LFPPI y LFDA):</strong>
+                  el software, interfaz, algoritmos y elementos visuales propios de Kukulcán están protegidos por la Ley Federal del Derecho de Autor (LFDA) y la Ley Federal de Protección a la Propiedad Industrial (LFPPI). Las menciones nominativas a CoDi® e instituciones bancarias en México pertenecen a sus respectivos titulares ante el IMPI y se muestran únicamente con fines informativos, sin implicar afiliación ni patrocinio.
+                </li>
+                <li>
+                  <strong>Limitación de responsabilidad, modificaciones y jurisdicción:</strong>
+                  la aplicación se proporciona «tal cual» (<em>as-is</em>) como proyecto independiente para Hackatón México 2026, sin garantía de disponibilidad ininterrumpida frente a fallas de conectividad, terceros o plataformas bancarias externas. Estos Términos podrán actualizarse notificándolo dentro de la aplicación y se rigen por las leyes federales de los Estados Unidos Mexicanos; para cualquier controversia, las partes se someten a los tribunales competentes de la Ciudad de México, renunciando a cualquier otro fuero.
+                </li>
+              </ol>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- BARRA DE NAVEGACIÓN INFERIOR PARA MÓVIL Y TABLET (< 960px)            -->
+    <!-- ===================================================================== -->
+    <nav class="mobile-bottom-nav" id="bottomNav" aria-label="Navegación móvil y tablet">
+      <div class="nav-morph-pill" id="navMorphPill" aria-hidden="true"></div>
+      <button type="button" class="nav-tab active" data-target="tab-inicio" data-index="0" data-title="Inicio">
+        <svg viewBox="0 0 24 24" class="ico ico-nav-sm" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/>
+        </svg>
+        <span>Inicio</span>
+      </button>
+      <button type="button" class="nav-tab" data-target="tab-pagos" data-index="1" data-title="Pagos">
+        <svg viewBox="0 0 24 24" class="ico ico-nav-sm" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="3" x2="12" y2="21"/>
+          <path d="M16 7c0-1.6-1.8-2.6-4-2.6S8 5.4 8 7.3c0 2 2 2.8 4 3.4 2 .6 4.2 1.3 4.2 3.5 0 2-1.9 3.2-4.2 3.2s-4.2-1.1-4.2-3"/>
+        </svg>
+        <span>Pagos</span>
+      </button>
+      <button type="button" class="nav-tab" data-target="tab-tarjetas" data-index="2" data-title="Tarjetas">
+        <svg viewBox="0 0 24 24" class="ico ico-nav-sm" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2.5" y="5" width="19" height="14" rx="2.5"/><line x1="2.5" y1="10" x2="21.5" y2="10"/>
+        </svg>
+        <span>Tarjetas</span>
+      </button>
+      <button type="button" class="nav-tab" data-target="tab-amigos" data-index="3" data-title="Amigos">
+        <svg viewBox="0 0 24 24" class="ico ico-nav-sm" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="9" cy="8" r="3.4"/>
+          <path d="M2.5 20c1.2-3.4 3.6-5 6.5-5s5.3 1.6 6.5 5"/>
+          <circle cx="17" cy="9.5" r="2.5"/>
+          <path d="M16.5 15c2.2.4 4 1.8 5 4.5"/>
+        </svg>
+        <span>Amigos</span>
+      </button>
+      <button type="button" class="nav-tab" data-target="tab-perfil" data-index="4" data-title="Perfil">
+        <svg viewBox="0 0 24 24" class="ico ico-nav-sm" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.5-3.8 4.4-5.5 7.5-5.5s6 1.7 7.5 5.5"/>
+        </svg>
+        <span>Perfil</span>
+      </button>
+      <button type="button" class="nav-tab" data-target="tab-ajustes" data-index="5" data-title="Ajustes">
+        <svg viewBox="0 0 24 24" class="ico ico-nav-sm" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        <span>Ajustes</span>
+      </button>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- POP-UP SECCIÓN 2: AGREGAR PAGO CON PLANTILLAS Y CARRUSEL DE LOGOS     -->
+    <!-- ===================================================================== -->
+    <div id="modalAddPayment" class="sheet-backdrop hidden">
+      <div class="sheet-modal sheet-modal-lg">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header sheet-header-lg">
+          <h3 class="modal-title-lg">Nuevo pago</h3>
+          <button type="button" class="icon-circle-sm" data-close="modalAddPayment" aria-label="Cerrar (Esc)" title="Cerrar (Esc)" aria-keyshortcuts="Escape">
+            <svg viewBox="0 0 24 24" class="ico ico-sm" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="templates-block templates-block-v2">
+          <div class="templates-top-bar">
+            <button type="button" class="btn-templates-toggle is-open" id="btnToggleTemplates" aria-expanded="true">
+              <svg viewBox="0 0 24 24" class="ico ico-xs" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+              </svg>
+              <span>Plantillas</span>
+              <svg viewBox="0 0 24 24" class="ico ico-xs tpl-chevron" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </button>
+          </div>
+          <p class="tpl-subtitle-muted">Encuentra algunas de las categorías más comunes para empezar rápido</p>
+
+          <div class="templates-explorer" id="templatesExplorer">
+            <div class="tpl-brand-carousel" id="templateBrandCarousel" role="list" aria-label="Categorías de pagos y servicios"></div>
+            <div class="tpl-plans-panel hidden" id="templatePlansPanel">
+              <div class="tpl-plans-head">
+                <span class="tpl-plans-title" id="templatePlansTitle">Opciones disponibles</span>
+                <button type="button" class="tpl-plans-close" id="btnCloseTemplatePlans">Ocultar</button>
+              </div>
+              <div class="template-cards-row" id="templateCardsRow"></div>
+            </div>
+          </div>
+        </div>
+
+        <form id="formAddPayment" class="sheet-form pay-form-hierarchy">
+          <div class="pay-primary-row">
+            <label class="field-tier-primary">
+              <span>Nombre del pago</span>
+              <input type="text" id="payNameInput" placeholder="Ej. Streaming, Música, Agua, Luz..." required />
+              <input type="hidden" id="paySubtypeInput" value="" />
+            </label>
+            <label class="field-tier-primary">
+              <span>Monto ($ MXN)</span>
+              <input type="number" id="payAmountInput" min="1" step="0.01" placeholder="$ 0.00" required />
+            </label>
+          </div>
+
+          <label class="field-tier-high">
+            <span>Tipo</span>
+            <div class="seg-3" id="payTypeSelector">
+              <button type="button" class="seg-3-btn active" data-type="suscripcion">Suscripción</button>
+              <button type="button" class="seg-3-btn" data-type="renta">Renta</button>
+              <button type="button" class="seg-3-btn" data-type="servicio">Servicio</button>
+            </div>
+            <input type="hidden" id="payCategoryInput" value="suscripcion" />
+          </label>
+
+          <label class="field-tier-high">
+            <span>Modalidad</span>
+            <div class="seg-2" id="payGroupSelector">
+              <button type="button" class="seg-2-btn active" data-group="individual">Individual</button>
+              <button type="button" class="seg-2-btn" data-group="grupal">Suscripción grupal</button>
+            </div>
+            <input type="hidden" id="payGroupInput" value="individual" />
+          </label>
+
+          <div class="form-row-2">
+            <label class="field-tier-med">
+              <span>Frecuencia</span>
+              <select id="payCycleSelect">
+                <option value="mensual" selected>Mensual</option>
+                <option value="semanal">Semanal</option>
+                <option value="quincenal">Quincenal</option>
+                <option value="diario">Diaria</option>
+                <option value="bimestral">Bimestral</option>
+                <option value="anual">Anual</option>
+              </select>
+            </label>
+            <label class="field-tier-med">
+              <span>Fecha de pago</span>
+              <input type="date" id="payDueDateInput" required />
+            </label>
+          </div>
+
+          <label class="field-tier-med hidden" id="payParticipantsWrap">
+            <span>Personas</span>
+            <select id="payParticipantsInput" aria-label="Número de personas en el pago grupal">
+              <option value="2" selected>2 personas</option>
+              <option value="3">3 personas</option>
+              <option value="4">4 personas</option>
+              <option value="5">5 personas</option>
+              <option value="6">6 personas</option>
+              <option value="7">7 personas</option>
+              <option value="8">8 personas</option>
+              <option value="9">9 personas</option>
+              <option value="10">10 personas</option>
+            </select>
+          </label>
+
+          <label class="field-tier-sub">
+            <span>Cuenta destino</span>
+            <select id="payAccountSelect" required></select>
+          </label>
+
+          <label class="field-tier-muted">
+            <span>Notas (opcional)</span>
+            <input type="text" id="payNotesInput" maxlength="120" placeholder="Detalle adicional o referencia" />
+          </label>
+
+          <div class="review-box review-box-compact" id="payReviewBox">
+            <strong>Revisión previa</strong>
+            <div id="payReviewSummaryText">Elige una categoría arriba o ingresa el monto y la fecha.</div>
+          </div>
+
+          <button type="submit" class="btn-pagar-cobalt btn-full btn-confirm-pay">
+            Confirmar y sumar al total
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- POP-UP SECCIÓN 3: AGREGAR TARJETA O FONDO BANCARIO                    -->
+    <!-- ===================================================================== -->
+    <div id="modalAddCard" class="sheet-backdrop hidden">
+      <div class="sheet-modal">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <h3>Agregar tarjeta o fondo bancario</h3>
+          <button type="button" class="icon-circle-sm" data-close="modalAddCard" aria-label="Cerrar (Esc)" title="Cerrar (Esc)" aria-keyshortcuts="Escape">
+            <svg viewBox="0 0 24 24" class="ico ico-sm" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/>
+            </svg>
+          </button>
+        </div>
+
+        <form id="formAddCard" class="sheet-form">
+          <label>
+            Tipo de fondo
+            <div class="seg-2" id="cardScopeSelector">
+              <button type="button" class="seg-2-btn active" data-scope="individual">Fondo Personal</button>
+              <button type="button" class="seg-2-btn" data-scope="grupal">Fondo Grupal</button>
+            </div>
+            <input type="hidden" id="cardScopeInput" value="individual" />
+          </label>
+
+          <label>
+            Nombre del fondo o tarjeta
+            <input type="text" id="cardAliasInput" placeholder="Ej. Mi ahorro BBVA, Fondo Casa Nu" required />
+          </label>
+
+          <div class="form-row-2">
+            <label>
+              Banco / Institución
+              <select id="cardBankSelect">
+                <option value="BBVA México">BBVA México</option>
+                <option value="Nu México">Nu México</option>
+                <option value="Banorte">Banorte</option>
+                <option value="Santander">Santander</option>
+                <option value="Citibanamex">Citibanamex</option>
+                <option value="HSBC México">HSBC México</option>
+                <option value="Scotiabank">Scotiabank</option>
+                <option value="Hey Banco">Hey Banco</option>
+                <option value="Mercado Pago">Mercado Pago</option>
+                <option value="Banco Azteca">Banco Azteca</option>
+                <option value="Inbursa">Inbursa</option>
+                <option value="Otro banco">Otro banco</option>
+              </select>
+            </label>
+            <label>
+              Últimos 4 dígitos (tarjeta)
+              <input type="text" id="cardLast4Input" maxlength="4" inputmode="numeric" placeholder="Ej. 4821" />
+            </label>
+          </div>
+
+          <label>
+            Nombre del titular
+            <input type="text" id="cardHolderInput" placeholder="Tu nombre completo" required />
+          </label>
+
+          <label>
+            CLABE interbancaria (18 dígitos para recibir con CoDi)
+            <input type="text" id="cardClabeInput" maxlength="18" inputmode="numeric" placeholder="Ingresa tus 18 dígitos de CLABE" />
+          </label>
+
+          <label>
+            Color de tu fondo
+            <div class="color-swatches" id="cardColorPicker">
+              <button type="button" class="swatch sw-jade selected" data-color="jade" aria-label="Esmeralda"></button>
+              <button type="button" class="swatch sw-emerald" data-color="emerald" aria-label="Jade"></button>
+              <button type="button" class="swatch sw-terracotta" data-color="terracotta" aria-label="Terracota"></button>
+              <button type="button" class="swatch sw-obsidian" data-color="obsidian" aria-label="Obsidiana"></button>
+              <button type="button" class="swatch sw-violet" data-color="violet" aria-label="Violeta"></button>
+              <button type="button" class="swatch sw-gold" data-color="gold" aria-label="Oro"></button>
+              <button type="button" class="swatch sw-sky" data-color="sky" aria-label="Azul"></button>
+              <button type="button" class="swatch sw-cream" data-color="cream" aria-label="Arena"></button>
+            </div>
+            <input type="hidden" id="cardColorInput" value="jade" />
+          </label>
+
+          <label class="chk-inline">
+            <input type="checkbox" id="cardRegisterPeyChk" />
+            <span>Activar recepción bancaria directa con CoDi (requiere CLABE)</span>
+          </label>
+
+          <button type="submit" class="btn-pagar-cobalt btn-full">Guardar tarjeta y vincular banco</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- POP-UP VINCULAR CUENTA BANCARIA A UN FONDO EXISTENTE                  -->
+    <!-- ===================================================================== -->
+    <div id="modalLinkBank" class="sheet-backdrop hidden">
+      <div class="sheet-modal">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <h3 id="linkBankModalTitle">Vincular cuenta bancaria</h3>
+          <button type="button" class="icon-circle-sm" data-close="modalLinkBank" aria-label="Cerrar (Esc)" title="Cerrar (Esc)" aria-keyshortcuts="Escape">
+            <svg viewBox="0 0 24 24" class="ico ico-sm" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/>
+            </svg>
+          </button>
+        </div>
+
+        <form id="formLinkBank" class="sheet-form">
+          <input type="hidden" id="linkBankAccountId" value="" />
+          <p class="micro-muted" style="margin:0">
+            Conecta tu cuenta bancaria o tarjeta a este fondo para recibir y guardar tu dinero con CoDi. Tus datos se almacenan cifrados.
+          </p>
+
+          <label>
+            Nombre del fondo
+            <input type="text" id="linkBankAliasInput" placeholder="Ej. Fondo Personal BBVA" required />
+          </label>
+
+          <div class="form-row-2">
+            <label>
+              Tu banco
+              <select id="linkBankNameSelect">
+                <option value="BBVA México">BBVA México</option>
+                <option value="Nu México">Nu México</option>
+                <option value="Banorte">Banorte</option>
+                <option value="Santander">Santander</option>
+                <option value="Citibanamex">Citibanamex</option>
+                <option value="HSBC México">HSBC México</option>
+                <option value="Scotiabank">Scotiabank</option>
+                <option value="Hey Banco">Hey Banco</option>
+                <option value="Mercado Pago">Mercado Pago</option>
+                <option value="Banco Azteca">Banco Azteca</option>
+                <option value="Inbursa">Inbursa</option>
+                <option value="Otro banco">Otro banco</option>
+              </select>
+            </label>
+            <label>
+              Últimos 4 dígitos (opcional)
+              <input type="text" id="linkBankLast4Input" maxlength="4" inputmode="numeric" placeholder="4821" />
+            </label>
+          </div>
+
+          <label>
+            Nombre del titular de la cuenta
+            <input type="text" id="linkBankHolderInput" placeholder="Nombre completo tal como aparece en tu banco" required />
+          </label>
+
+          <label>
+            CLABE interbancaria (18 dígitos)
+            <input type="text" id="linkBankClabeInput" maxlength="18" inputmode="numeric" placeholder="012180015678912345" />
+          </label>
+
+          <label class="chk-inline">
+            <input type="checkbox" id="linkBankRegisterPeyChk" />
+            <span>Activar cobros CoDi directos en esta CLABE</span>
+          </label>
+
+          <button type="submit" class="btn-pagar-cobalt btn-full">Guardar y vincular cuenta</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- POP-UP CODI (PAGAR PLAN DIARIO, INDIVIDUAL O QR GRUPAL)               -->
+    <!-- ===================================================================== -->
+    <div id="modalCodiPay" class="sheet-backdrop hidden">
+      <div class="sheet-modal">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <h3 id="codiSheetTitle">Pagar con CoDi</h3>
+          <button type="button" class="icon-circle-sm" id="btnCloseCodiModal" aria-label="Cerrar (Esc)" title="Cerrar (Esc)" aria-keyshortcuts="Escape">
+            <svg viewBox="0 0 24 24" class="ico ico-sm" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/>
+            </svg>
+          </button>
+        </div>
+
+        <form id="formCodiRequest" class="sheet-form">
+          <input type="hidden" id="codiModeInput" value="PERSONAL" />
+          <p class="micro-muted" id="codiModeHint" style="margin:0"></p>
+
+          <!-- Aviso si el fondo seleccionado todavía no tiene cuenta bancaria vinculada -->
+          <div id="codiBankMissingAlert" class="bank-warning-box hidden">
+            <strong>Falta vincular tu cuenta bancaria</strong>
+            <span>Para guardar tu dinero en este fondo, primero vincula tu banco o selecciona una tarjeta ya conectada.</span>
+            <button type="button" class="btn-outline-pill" id="btnCodiLinkBankNow" style="margin-top:6px;align-self:flex-start">
+              Vincular cuenta bancaria ahora
+            </button>
+          </div>
+
+          <!-- Desglose automático cuando se paga el Plan diario completo -->
+          <div id="codiPlanBreakdown" class="plan-breakdown-box hidden"></div>
+
+          <label id="codiSubSelectWrap">
+            Pago periódico
+            <select id="codiSubSelect"></select>
+          </label>
+
+          <label id="codiMethodWrap">
+            ¿Cómo quieres pagar con CoDi?
+            <select id="codiMethodSelect">
+              <option value="QR">Código QR CoDi (escanear desde mi banco)</option>
+              <option value="PUSH">Notificación CoDi a mi celular</option>
+            </select>
+          </label>
+
+          <label id="codiPresetWrap">
+            Monto sugerido
+            <select id="codiPresetSelect"></select>
+          </label>
+
+          <div class="form-row-2">
+            <label>
+              Monto ($ MXN)
+              <input type="number" id="codiAmountInput" min="0" step="0.01" required />
+            </label>
+            <label>
+              Fondo / Cuenta destino
+              <select id="codiAccountSelect"></select>
+            </label>
+          </div>
+
+          <label id="codiPhoneWrap" class="hidden">
+            Celular registrado en CoDi (10 dígitos)
+            <input type="tel" id="codiPhoneInput" maxlength="10" inputmode="numeric" placeholder="5512345678" />
+          </label>
+
+          <div class="form-row-2" id="codiSharedParamsWrap">
+            <label>
+              Personas que pagarán
+              <input type="number" id="codiExpectedPayers" min="1" max="50" value="2" />
+            </label>
+            <label>
+              Vigencia del código QR
+              <select id="codiExpirationSelect">
+                <option value="3600">1 hora</option>
+                <option value="86400" selected>24 horas</option>
+                <option value="604800">7 días</option>
+              </select>
+            </label>
+          </div>
+
+          <label>
+            Concepto del pago (máx. 40 caracteres)
+            <input type="text" id="codiConceptInput" maxlength="40" required />
+          </label>
+
+          <button type="submit" class="btn-pagar-cobalt btn-full" id="btnSubmitCodiReq">
+            Pagar con CoDi
+          </button>
+        </form>
+
+        <div id="codiLiveView" class="hidden">
+          <div id="codiQrCanvas" class="qr-stage"></div>
+          <div id="codiLiveMeta" class="codi-meta-card"></div>
+
+          <div class="inline-row" style="margin-bottom:10px">
+            <input type="text" id="codiShareUrl" readonly />
+            <button type="button" class="btn-outline-pill" id="btnCopyQrLink">Copiar enlace</button>
+          </div>
+
+          <div class="form-row-2" style="margin-bottom:10px">
+            <button type="button" class="btn-emerald-md" id="btnVerifyPeyPayment">
+              Ya pagué — Confirmar
+            </button>
+            <button type="button" class="btn-outline-pill" id="btnBackToCodiForm">
+              Cambiar monto
+            </button>
+          </div>
+
+          <details class="dev-tester-box">
+            <summary>Simular confirmación de pago (modo demostración)</summary>
+            <div class="inline-row" style="margin-top:8px">
+              <input type="text" id="simPayerInput" placeholder="Tu nombre" value="Pago CoDi" />
+              <input type="number" id="simAmountInput" step="0.01" min="1" style="max-width:96px" />
+              <button type="button" class="btn-outline-pill" id="btnTriggerTestWebhook">Confirmar</button>
+            </div>
+          </details>
+
+          <div id="codiPaymentsHistory"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- POP-UP PERFIL DE AMIGO (RACHA, AVANCE Y GRUPOS COMPARTIDOS)           -->
+    <!-- ===================================================================== -->
+    <div id="modalFriendProfile" class="sheet-backdrop hidden">
+      <div class="sheet-modal sheet-modal-lg">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <h3 id="friendModalHeading">Perfil de amigo</h3>
+          <button type="button" class="icon-circle-sm" data-close="modalFriendProfile" aria-label="Cerrar (Esc)" title="Cerrar (Esc)" aria-keyshortcuts="Escape">
+            <svg viewBox="0 0 24 24" class="ico ico-sm" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/>
+            </svg>
+          </button>
+        </div>
+        <div id="friendProfileBody"></div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- POP-UP INVITAR AMIGOS A UN PAGO GRUPAL (LISTA VISUAL DE AMIGOS)       -->
+    <!-- ===================================================================== -->
+    <div id="modalInviteGroup" class="sheet-backdrop hidden">
+      <div class="sheet-modal">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <h3 id="inviteGroupModalTitle">Invitar amigos al grupo</h3>
+          <button type="button" class="icon-circle-sm" data-close="modalInviteGroup" aria-label="Cerrar (Esc)" title="Cerrar (Esc)" aria-keyshortcuts="Escape">
+            <svg viewBox="0 0 24 24" class="ico ico-sm" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/>
+            </svg>
+          </button>
+        </div>
+        <div class="sheet-form" id="formInviteGroupWrap">
+          <p class="micro-muted" id="inviteGroupSubtitle" style="margin:0">
+            Elige a qué amigos de tu lista deseas enviar invitación. Sus fotos aparecerán en pequeño en el pago grupal.
+          </p>
+
+          <label>
+            Pago grupal
+            <select id="inviteGroupSubSelect"></select>
+          </label>
+
+          <div id="inviteCapacityBanner" class="invite-capacity-banner"></div>
+
+          <div class="invite-friends-section">
+            <div class="section-head-row" style="margin-bottom:6px">
+              <strong style="font-size:0.84rem;color:var(--ink-primary)">Tu lista de amigos</strong>
+              <button type="button" class="tpl-plans-close" id="btnGoToAmigosFromInvite">+ Agregar más amigos</button>
+            </div>
+            <div id="inviteFriendsChecklist" class="invite-friends-list"></div>
+          </div>
+
+          <div id="inviteGroupCurrentMembers" class="invite-members-preview"></div>
+
+          <button type="button" class="btn-outline-pill btn-full" data-close="modalInviteGroup">
+            Listo
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- POP-UP CONFIRMACIÓN                                                   -->
+    <!-- ===================================================================== -->
+    <div id="modalConfirmAction" class="dialog-backdrop hidden">
+      <div class="figma-dialog">
+        <h3 id="confirmTitle">Confirmar acción</h3>
+        <p id="confirmMessage"></p>
+        <div class="dialog-actions">
+          <button type="button" class="dialog-btn-cancel" id="btnConfirmCancel">Cancelar</button>
+          <button type="button" class="dialog-btn-ok" id="btnConfirmProceed">Confirmar</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- POP-UP TÉRMINOS Y CONDICIONES (ACCESIBLE DESDE LOGIN / REGISTRO)      -->
+  <!-- ===================================================================== -->
+  <div id="modalTermsLegal" class="sheet-backdrop hidden">
+    <div class="sheet-modal sheet-modal-lg">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h3>Términos y condiciones de uso</h3>
+        <button type="button" class="icon-circle-sm" data-close="modalTermsLegal" aria-label="Cerrar (Esc)" title="Cerrar (Esc)" aria-keyshortcuts="Escape">
+          <svg viewBox="0 0 24 24" class="ico ico-sm" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div id="modalTermsLegalBody" class="terms-modal-body"></div>
+      <div style="margin-top:16px">
+        <button type="button" class="btn-pagar-cobalt btn-full" data-close="modalTermsLegal">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VISTA COMPARTIDA DESDE ENLACE /?qr=ID (FUERA DEL SHELL PARA INVITADOS)-->
+  <!-- ===================================================================== -->
+  <div id="sharedQrOverlay" class="sheet-backdrop hidden">
+    <div class="sheet-modal">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h3>Pago CoDi Compartido</h3>
+        <button type="button" class="icon-circle-sm" id="btnCloseSharedOverlay" aria-label="Cerrar (Esc)" title="Cerrar (Esc)" aria-keyshortcuts="Escape">
+          <svg viewBox="0 0 24 24" class="ico ico-sm" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div id="sharedQrBody"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TUTORIAL GUIADO INTERACTIVO (SOLO LA PRIMERA VEZ)                     -->
+  <!-- ===================================================================== -->
+  <div id="tourOverlay" class="tour-overlay hidden" aria-live="polite">
+    <div id="tourDimmerCenter" class="tour-dimmer-center hidden"></div>
+    <div id="tourSpotlightRing" class="tour-spotlight-ring hidden" aria-hidden="true"></div>
+    <div id="tourPopover" class="tour-popover" role="dialog" aria-modal="false" aria-labelledby="tourTitle">
+      <div class="tour-progress-track">
+        <div id="tourProgressFill" class="tour-progress-fill" style="width:12.5%"></div>
+      </div>
+      <div class="tour-popover-head" id="tourDragHandle" title="Arrastra para mover esta ventana">
+        <div class="tour-head-left">
+          <span class="tour-drag-grip" aria-hidden="true">
+            <svg viewBox="0 0 16 16" class="ico ico-xs" fill="currentColor">
+              <circle cx="5" cy="4" r="1.3"/><circle cx="11" cy="4" r="1.3"/>
+              <circle cx="5" cy="8" r="1.3"/><circle cx="11" cy="8" r="1.3"/>
+              <circle cx="5" cy="12" r="1.3"/><circle cx="11" cy="12" r="1.3"/>
+            </svg>
+          </span>
+          <span class="tour-step-badge" id="tourStepBadge">Paso 1 de 8</span>
+          <span class="tour-drag-cue">Arrastra</span>
+        </div>
+        <button type="button" class="tour-skip-btn" id="btnTourSkip" aria-keyshortcuts="Escape">Omitir (Esc)</button>
+      </div>
+      <h3 class="tour-title" id="tourTitle">Bienvenido a Kukulcán</h3>
+      <p class="tour-body" id="tourBody"></p>
+      <div class="tour-actions">
+        <button type="button" class="btn-outline-pill" id="btnTourPrev">Atrás</button>
+        <button type="button" class="btn-pagar-cobalt btn-sm" id="btnTourNext">Siguiente</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "Kukulcán — Pagos y Ahorro CoDi",
+  "short_name": "Kukulcán",
+  "description": "Administra suscripciones, rentas y servicios en cuotas diarias con Forma Pluma o Forma Serpiente vía CoDi (Pey).",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F2F2F2",
+  "theme_color": "#025940",
+  "icons": [
+    {
+      "src": "/assets/kukulcan-logo.jpg",
+      "sizes": "192x192 512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
